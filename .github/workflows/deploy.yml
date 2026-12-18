@@ -1,0 +1,47 @@
+name: Deploy Mock Data (POC)
+run-name: "Deploy Mock Data -> ${{ inputs.environment }} [ref=${{ github.ref_name }}] (${{ inputs.correlation_id || 'manual' }})"
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment (e.g. e2e, pd2)"
+        type: string
+        required: true
+        default: "e2e"
+      correlation_id:
+        description: "Correlation ID from poc-e2e-runner"
+        type: string
+        required: false
+        default: "manual"
+
+jobs:
+  deploy:
+    name: Mock Deploy Mock-Data to ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+
+      - name: Simulate Mock Data server deploy
+        run: |
+          echo "=========================================="
+          echo "🧪 [poc-e2e-mock-data-test] Starting deploy..."
+          echo "   Branch         : ${{ github.ref_name }}"
+          echo "   Commit SHA     : ${{ github.sha }}"
+          echo "   Target Env     : ${{ inputs.environment }}"
+          echo "   Correlation ID : ${{ inputs.correlation_id }}"
+          echo "=========================================="
+          sleep 2
+          echo "✅ Deploy Mock Data ไปที่ env [${{ inputs.environment }}] จาก branch [${{ github.ref_name }}] เรียบร้อยแล้ว!"
+
+      - name: Write job summary
+        run: |
+          {
+            echo "### 🧪 poc-e2e-mock-data-test Deploy Summary"
+            echo "- **Branch:** \`${{ github.ref_name }}\`"
+            echo "- **Commit:** \`${{ github.sha }}\`"
+            echo "- **Target Env:** \`${{ inputs.environment }}\`"
+            echo "- **Correlation ID:** \`${{ inputs.correlation_id }}\`"
+            echo "- **Status:** ✅ Deployed to \`${{ inputs.environment }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
